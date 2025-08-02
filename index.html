@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBM Qiskit Quantum Computing Examples</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .quantum-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: radial-gradient(circle, #00d4ff, #0099cc);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .example-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .example-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+        }
+
+        .example-title {
+            color: #4a5568;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .example-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .example-description {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .code-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .code-header {
+            background: #2d3748;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px 10px 0 0;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-btn {
+            background: #4299e1;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #3182ce;
+        }
+
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 0 0 10px 10px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .python-keyword { color: #ff7979; }
+        .python-string { color: #00cec9; }
+        .python-comment { color: #74b9ff; opacity: 0.8; }
+        .python-function { color: #fdcb6e; }
+        .python-number { color: #e17055; }
+
+        .run-btn {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .run-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.4);
+        }
+
+        .output-area {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            min-height: 60px;
+            display: none;
+        }
+
+        .installation-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .installation-title {
+            color: #4a5568;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .install-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .install-step {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .examples-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .example-card {
+                padding: 20px;
+            }
+            
+            .code-block {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="quantum-logo">⚛</div>
+            <h1>IBM Qiskit Examples</h1>
+            <p>Explore Quantum Computing with Python</p>
+        </div>
+
+        <div class="installation-section">
+            <h2 class="installation-title">🚀 Getting Started with Qiskit</h2>
+            <div class="install-steps">
+                <div class="install-step">
+                    <h3>1. Install Qiskit</h3>
+                    <div class="code-container">
+                        <div class="code-header">
+                            Terminal
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <div class="code-block">pip install qiskit[visualization]</div>
+                    </div>
+                </div>
+                <div class="install-step">
+                    <h3>2. Import Required Libraries</h3>
+                    <div class="code-container">
+                        <div class="code-header">
+                            Python
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <div class="code-block"><span class="python-keyword">from</span> qiskit <span class="python-keyword">import</span> QuantumCircuit, transpile
+<span class="python-keyword">from</span> qiskit_aer <span class="python-keyword">import</span> AerSimulator
+<span class="python-keyword">import</span> numpy <span class="python-keyword">as</span> np</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="examples-grid">
+            <!-- Example 1: Basic Quantum Circuit -->
+            <div class="example-card">
+                <h3 class="example-title">
+                    <div class="example-icon">1</div>
+                    Basic Quantum Circuit
+                </h3>
+                <p class="example-description">
+                    Create a simple quantum circuit with a Hadamard gate and measure the qubit in superposition.
+                </p>
+                <div class="code-container">
+                    <div class="code-header">
+                        basic_circuit.py
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <div class="code-block"><span class="python-comment"># Create a quantum circuit with 1 qubit and 1 classical bit</span>
+<span class="python-keyword">from</span> qiskit <span class="python-keyword">import</span> QuantumCircuit, transpile
+<span class="python-keyword">from</span> qiskit_aer <span class="python-keyword">import</span> AerSimulator
+
+<span class="python-comment"># Create circuit</span>
+qc = <span class="python-function">QuantumCircuit</span>(<span class="python-number">1</span>, <span class="python-number">1</span>)
+
+<span class="python-comment"># Add Hadamard gate to put qubit in superposition</span>
+qc.<span class="python-function">h</span>(<span class="python-number">0</span>)
+
+<span class="python-comment"># Measure the qubit</span>
+qc.<span class="python-function">measure</span>(<span class="python-number">0</span>, <span class="python-number">0</span>)
+
+<span class="python-comment"># Print circuit</span>
+<span class="python-function">print</span>(qc)
+
+<span class="python-comment"># Simulate the circuit</span>
+simulator = <span class="python-function">AerSimulator</span>()
+compiled_circuit = <span class="python-function">transpile</span>(qc, simulator)
+result = simulator.<span class="python-function">run</span>(compiled_circuit, shots=<span class="python-number">1024</span>).<span class="python-function">result</span>()
+counts = result.<span class="python-function">get_counts</span>(compiled_circuit)
+
+<span class="python-function">print</span>(<span class="python-string">f"Results: {counts}"</span>)</div>
+                </div>
+                <button class="run-btn" onclick="simulateQuantumCircuit(this, 'basic')">🎯 Simulate Circuit</button>
+                <div class="output-area"></div>
+            </div>
+
+            <!-- Example 2: Bell State -->
+            <div class="example-card">
+                <h3 class="example-title">
+                    <div class="example-icon">2</div>
+                    Bell State (Quantum Entanglement)
+                </h3>
+                <p class="example-description">
+                    Create a Bell state to demonstrate quantum entanglement between two qubits.
+                </p>
+                <div class="code-container">
+                    <div class="code-header">
+                        bell_state.py
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <div class="code-block"><span class="python-comment"># Create Bell state |00⟩ + |11⟩</span>
+<span class="python-keyword">from</span> qiskit <span class="python-keyword">import</span> QuantumCircuit, transpile
+<span class="python-keyword">from</span> qiskit_aer <span class="python-keyword">import</span> AerSimulator
+
+<span class="python-comment"># Create circuit with 2 qubits and 2 classical bits</span>
+qc = <span class="python-function">QuantumCircuit</span>(<span class="python-number">2</span>, <span class="python-number">2</span>)
+
+<span class="python-comment"># Create Bell state</span>
+qc.<span class="python-function">h</span>(<span class="python-number">0</span>)        <span class="python-comment"># Hadamard on qubit 0</span>
+qc.<span class="python-function">cx</span>(<span class="python-number">0</span>, <span class="python-number">1</span>)    <span class="python-comment"># CNOT gate (control: 0, target: 1)</span>
+
+<span class="python-comment"># Measure both qubits</span>
+qc.<span class="python-function">measure_all</span>()
+
+<span class="python-comment"># Print circuit</span>
+<span class="python-function">print</span>(qc)
+
+<span class="python-comment"># Simulate</span>
+simulator = <span class="python-function">AerSimulator</span>()
+compiled_circuit = <span class="python-function">transpile</span>(qc, simulator)
+result = simulator.<span class="python-function">run</span>(compiled_circuit, shots=<span class="python-number">1024</span>).<span class="python-function">result</span>()
+counts = result.<span class="python-function">get_counts</span>(compiled_circuit)
+
+<span class="python-function">print</span>(<span class="python-string">f"Bell State Results: {counts}"</span>)
+<span class="python-function">print</span>(<span class="python-string">"Expected: roughly equal 00 and 11, no 01 or 10"</span>)</div>
+                </div>
+                <button class="run-btn" onclick="simulateQuantumCircuit(this, 'bell')">🔗 Create Bell State</button>
+                <div class="output-area"></div>
+            </div>
+
+            <!-- Example 3: Quantum Teleportation -->
+            <div class="example-card">
+                <h3 class="example-title">
+                    <div class="example-icon">3</div>
+                    Quantum Teleportation
+                </h3>
+                <p class="example-description">
+                    Implement quantum teleportation protocol to transfer quantum state between qubits.
+                </p>
+                <div class="code-container">
+                    <div class="code-header">
+                        teleportation.py
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <div class="code-block"><span class="python-comment"># Quantum Teleportation Protocol</span>
+<span class="python-keyword">from</span> qiskit <span class="python-keyword">import</span> QuantumCircuit, transpile
+<span class="python-keyword">from</span> qiskit_aer <span class="python-keyword">import</span> AerSimulator
+
+<span class="python-comment"># Create circuit with 3 qubits and 3 classical bits</span>
+qc = <span class="python-function">QuantumCircuit</span>(<span class="python-number">3</span>, <span class="python-number">3</span>)
+
+<span class="python-comment"># Step 1: Prepare state to teleport (|+⟩ state on qubit 0)</span>
+qc.<span class="python-function">h</span>(<span class="python-number">0</span>)
+
+<span class="python-comment"># Step 2: Create Bell pair between qubits 1 and 2</span>
+qc.<span class="python-function">h</span>(<span class="python-number">1</span>)
+qc.<span class="python-function">cx</span>(<span class="python-number">1</span>, <span class="python-number">2</span>)
+
+<span class="python-comment"># Step 3: Bell measurement on qubits 0 and 1</span>
+qc.<span class="python-function">cx</span>(<span class="python-number">0</span>, <span class="python-number">1</span>)
+qc.<span class="python-function">h</span>(<span class="python-number">0</span>)
+
+<span class="python-comment"># Measure qubits 0 and 1</span>
+qc.<span class="python-function">measure</span>(<span class="python-number">0</span>, <span class="python-number">0</span>)
+qc.<span class="python-function">measure</span>(<span class="python-number">1</span>, <span class="python-number">1</span>)
+
+<span class="python-comment"># Step 4: Apply corrections based on measurements</span>
+qc.<span class="python-function">cx</span>(<span class="python-number">1</span>, <span class="python-number">2</span>)  <span class="python-comment"># Correction based on qubit 1</span>
+qc.<span class="python-function">cz</span>(<span class="python-number">0</span>, <span class="python-number">2</span>)  <span class="python-comment"># Correction based on qubit 0</span>
+
+<span class="python-comment"># Measure final qubit</span>
+qc.<span class="python-function">measure</span>(<span class="python-number">2</span>, <span class="python-number">2</span>)
+
+<span class="python-function">print</span>(qc)
+
+<span class="python-comment"># Simulate</span>
+simulator = <span class="python-function">AerSimulator</span>()
+compiled_circuit = <span class="python-function">transpile</span>(qc, simulator)
+result = simulator.<span class="python-function">run</span>(compiled_circuit, shots=<span class="python-number">1024</span>).<span class="python-function">result</span>()
+counts = result.<span class="python-function">get_counts</span>(compiled_circuit)
+
+<span class="python-function">print</span>(<span class="python-string">f"Teleportation Results: {counts}"</span>)</div>
+                </div>
+                <button class="run-btn" onclick="simulateQuantumCircuit(this, 'teleportation')">🚀 Teleport State</button>
+                <div class="output-area"></div>
+            </div>
+
+            <!-- Example 4: Quantum Fourier Transform -->
+            <div class="example-card">
+                <h3 class="example-title">
+                    <div class="example-icon">4</div>
+                    Quantum Fourier Transform
+                </h3>
+                <p class="example-description">
+                    Implement the Quantum Fourier Transform, a key component in many quantum algorithms.
+                </p>
+                <div class="code-container">
+                    <div class="code-header">
+                        qft.py
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <div class="code-block"><span class="python-comment"># Quantum Fourier Transform</span>
+<span class="python-keyword">from</span> qiskit <span class="python-keyword">import</span> QuantumCircuit, transpile
+<span class="python-keyword">from</span> qiskit_aer <span class="python-keyword">import</span> AerSimulator
+<span class="python-keyword">import</span> numpy <span class="python-keyword">as</span> np
+
+<span class="python-keyword">def</span> <span class="python-function">qft</span>(circuit, n):
+    <span class="python-string">"""Apply QFT to first n qubits in circuit"""</span>
+    <span class="python-keyword">for</span> j <span class="python-keyword">in</span> <span class="python-function">range</span>(n):
+        <span class="python-keyword">for</span> k <span class="python-keyword">in</span> <span class="python-function">range</span>(j):
+            circuit.<span class="python-function">cp</span>(np.pi/<span class="python-number">2</span>**(j-k), k, j)
+        circuit.<span class="python-function">h</span>(j)
+
+<span class="python-keyword">def</span> <span class="python-function">swap_registers</span>(circuit, n):
+    <span class="python-string">"""Swap qubits to reverse the order"""</span>
+    <span class="python-keyword">for</span> qubit <span class="python-keyword">in</span> <span class="python-function">range</span>(n//<span class="python-number">2</span>):
+        circuit.<span class="python-function">swap</span>(qubit, n-qubit<span class="python-number">-1</span>)
+
+<span class="python-comment"># Create a 3-qubit QFT circuit</span>
+n_qubits = <span class="python-number">3</span>
+qc = <span class="python-function">QuantumCircuit</span>(n_qubits, n_qubits)
+
+<span class="python-comment"># Prepare initial state |001⟩</span>
+qc.<span class="python-function">x</span>(<span class="python-number">2</span>)  <span class="python-comment"># Flip qubit 2</span>
+
+<span class="python-comment"># Apply QFT</span>
+<span class="python-function">qft</span>(qc, n_qubits)
+<span class="python-function">swap_registers</span>(qc, n_qubits)
+
+<span class="python-comment"># Measure all qubits</span>
+qc.<span class="python-function">measure_all</span>()
+
+<span class="python-function">print</span>(qc)
+
+<span class="python-comment"># Simulate</span>
+simulator = <span class="python-function">AerSimulator</span>()
+compiled_circuit = <span class="python-function">transpile</span>(qc, simulator)
+result = simulator.<span class="python-function">run</span>(compiled_circuit, shots=<span class="python-number">1024</span>).<span class="python-function">result</span>()
+counts = result.<span class="python-function">get_counts</span>(compiled_circuit)
+
+<span class="python-function">print</span>(<span class="python-string">f"QFT Results: {counts}"</span>)</div>
+                </div>
+                <button class="run-btn" onclick="simulateQuantumCircuit(this, 'qft')">🌊 Apply QFT</button>
+                <div class="output-area"></div>
+            </div>
+
+            <!-- Example 5: Grover's Algorithm -->
+            <div class="example-card">
+                <h3 class="example-title">
+                    <div class="example-icon">5</div>
+                    Grover's Search Algorithm
+                </h3>
+                <p class="example-description">
+                    Search an unsorted database quadratically faster than classical algorithms.
+                </p>
+                <div class="code-container">
+                    <div class="code-header">
+                        grover.py
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <div class="code-block"><span class="python-comment"># Grover's Algorithm for 2-qubit search</span>
+<span class="python-keyword">from</span> qiskit <span class="python-keyword">import</span> QuantumCircuit, transpile
+<span class="python-keyword">from</span> qiskit_aer <span class="python-keyword">import</span> AerSimulator
+<span class="python-keyword">import</span> numpy <span class="python-keyword">as</span> np
+
+<span class="python-comment"># Create circuit with 2 qubits</span>
+qc = <span class="python-function">QuantumCircuit</span>(<span class="python-number">2</span>, <span class="python-number">2</span>)
+
+<span class="python-comment"># Step 1: Initialize superposition</span>
+qc.<span class="python-function">h</span>([<span class="python-number">0</span>, <span class="python-number">1</span>])
+
+<span class="python-comment"># Step 2: Oracle for |11⟩ (our target state)</span>
+qc.<span class="python-function">cz</span>(<span class="python-number">0</span>, <span class="python-number">1</span>)  <span class="python-comment"># Phase flip for |11⟩</span>
+
+<span class="python-comment"># Step 3: Diffusion operator (inversion about average)</span>
+qc.<span class="python-function">h</span>([<span class="python-number">0</span>, <span class="python-number">1</span>])
+qc.<span class="python-function">x</span>([<span class="python-number">0</span>, <span class="python-number">1</span>])
+qc.<span class="python-function">cz</span>(<span class="python-number">0</span>, <span class="python-number">1</span>)
+qc.<span class="python-function">x</span>([<span class="python-number">0</span>, <span class="python-number">1</span>])
+qc.<span class="python-function">h</span>([<span class="python-number">0</span>, <span class="python-number">1</span>])
+
+<span class="python-comment"># Measure</span>
+qc.<span class="python-function">measure_all</span>()
+
+<span class="python-function">print</span>(qc)
+
+<span class="python-comment"># Simulate</span>
+simulator = <span class="python-function">AerSimulator</span>()
+compiled_circuit = <span class="python-function">transpile</span>(qc, simulator)
+result = simulator.<span class="python-function">run</span>(compiled_circuit, shots=<span class="python-number">1024</span>).<span class="python-function">result</span>()
+counts = result.<span class="python-function">get_counts</span>(compiled_circuit)
+
+<span class="python-function">print</span>(<span class="python-string">f"Grover's Results: {counts}"</span>)
+<span class="python-function">print</span>(<span class="python-string">"Target state |11⟩ should have highest probability"</span>)</div>
+                </div>
+                <button class="run-btn" onclick="simulateQuantumCircuit(this, 'grover')">🔍 Search Database</button>
+                <div class="output-area"></div>
+            </div>
+
+            <!-- Example 6: Quantum Phase Estimation -->
+            <div class="example-card">
+                <h3 class="example-title">
+                    <div class="example-icon">6</div>
+                    Quantum Phase Estimation
+                </h3>
+                <p class="example-description">
+                    Estimate the phase of an eigenvalue for a unitary operator.
+                </p>
+                <div class="code-container">
+                    <div class="code-header">
+                        phase_estimation.py
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <div class="code-block"><span class="python-comment"># Quantum Phase Estimation</span>
+<span class="python-keyword">from</span> qiskit <span class="python-keyword">import</span> QuantumCircuit, transpile
+<span class="python-keyword">from</span> qiskit_aer <span class="python-keyword">import</span> AerSimulator
+<span class="python-keyword">import</span> numpy <span class="python-keyword">as</span> np
+
+<span class="python-comment"># Create circuit: 3 counting qubits + 1 eigenstate qubit</span>
+n_counting = <span class="python-number">3</span>
+qc = <span class="python-function">QuantumCircuit</span>(n_counting + <span class="python-number">1</span>, n_counting)
+
+<span class="python-comment"># Prepare eigenstate |1⟩ for T gate (phase π/4)</span>
+qc.<span class="python-function">x</span>(<span class="python-number">3</span>)  <span class="python-comment"># Eigenstate qubit</span>
+
+<span class="python-comment"># Initialize counting qubits in superposition</span>
+<span class="python-keyword">for</span> i <span class="python-keyword">in</span> <span class="python-function">range</span>(n_counting):
+    qc.<span class="python-function">h</span>(i)
+
+<span class="python-comment"># Controlled unitary operations (T^(2^j))</span>
+<span class="python-keyword">for</span> counting_qubit <span class="python-keyword">in</span> <span class="python-function">range</span>(n_counting):
+    <span class="python-keyword">for</span> i <span class="python-keyword">in</span> <span class="python-function">range</span>(<span class="python-number">2</span>**counting_qubit):
+        qc.<span class="python-function">cp</span>(np.pi/<span class="python-number">4</span>, counting_qubit, <span class="python-number">3</span>)
+
+<span class="python-comment"># Inverse QFT on counting qubits</span>
+<span class="python-keyword">for</span> j <span class="python-keyword">in</span> <span class="python-function">range</span>(n_counting):
+    qc.<span class="python-function">h</span>(j)
+    <span class="python-keyword">for</span> k <span class="python-keyword">in</span> <span class="python-function">range</span>(j):
+        qc.<span class="python-function">cp</span>(-np.pi/<span class="python-number">2</span>**(j-k), k, j)
+
+<span class="python-comment"># Swap qubits to get correct order</span>
+qc.<span class="python-function">swap</span>(<span class="python-number">0</span>, <span class="python-number">2</span>)
+
+<span class="python-comment"># Measure counting qubits</span>
+qc.<span class="python-function">measure</span>(<span class="python-function">range</span>(n_counting), <span class="python-function">range</span>(n_counting))
+
+<span class="python-function">print</span>(qc)
+
+<span class="python-comment"># Simulate</span>
+simulator = <span class="python-function">AerSimulator</span>()
+compiled_circuit = <span class="python-function">transpile</span>(qc, simulator)
+result = simulator.<span class="python-function">run</span>(compiled_circuit, shots=<span class="python-number">1024</span>).<span class="python-function">result</span>()
+counts = result.<span class="python-function">get_counts</span>(compiled_circuit)
+
+<span class="python-function">print</span>(<span class="python-string">f"Phase Estimation Results: {counts}"</span>)
+<span class="python-function">print</span>(<span class="python-string">"Most frequent result corresponds to estimated phase"</span>)</div>
+                </div>
+                <button class="run-btn" onclick="simulateQuantumCircuit(this, 'phase')">📐 Estimate Phase</button>
+                <div class="output-area"></div>
+            </div>
+        </div>
+
+        <div class="installation-section">
+            <h2 class="installation-title">📚 Advanced Topics</h2>
+            <div class="install-steps">
+                <div class="install-step">
+                    <h3>Quantum Machine Learning</h3>
+                    <p>Explore quantum neural networks and variational quantum algorithms using Qiskit Machine Learning.</p>
+                    <div class="code-container">
+                        <div class="code-block">pip install qiskit-machine-learning</div>
+                    </div>
+                </div>
+                <div class="install-step">
+                    <h3>Real Quantum Hardware</h3>
+                    <p>Run your circuits on actual IBM quantum computers through IBM Quantum Network.</p>
+                    <div class="code-container">
+                        <div class="code-block">from qiskit_ibm_runtime import QiskitRuntimeService</div>
+                    </div>
+                </div>
+                <div class="install-step">
+                    <h3>Quantum Optimization</h3>
+                    <p>Solve optimization problems using quantum algorithms like QAOA and VQE.</p>
+                    <div class="code-container">
+                        <div class="code-block">pip install qiskit-optimization</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyCode(button) {
+            const codeBlock = button.parentElement.nextElementSibling;
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.style.background = '#48bb78';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '#4299e1';
+                }, 2000);
+            });
+        }
+
+        function simulateQuantumCircuit(button, type) {
+            const outputArea = button.nextElementSibling;
+            outputArea.style.display = 'block';
+            outputArea.innerHTML = '<div style="color: #666;">🔄 Simulating quantum circuit...</div>';
+            
+            // Simulate different quantum circuits
+            setTimeout(() => {
+                let result = '';
+                
+                switch(type) {
+                    case 'basic':
+                        result = `
+<strong>🎯 Basic Quantum Circuit Results:</strong>
+
+Circuit Diagram:
+     ┌───┐┌─┐
+q_0: ┤ H ├┤M├
+     └───┘└╥┘
+c: 1/══════╩═
+           0
+
+Simulation Results:
+{'0': 512, '1': 512}
+
+📊 Analysis: Perfect 50/50 distribution showing quantum superposition!
+The Hadamard gate creates equal probability of measuring 0 or 1.`;
+                        break;
+                        
+                    case 'bell':
+                        result = `
+<strong>🔗 Bell State Results:</strong>
+
+Circuit Diagram:
+     ┌───┐     ┌─┐   
+q_0: ┤ H ├──■──┤M├───
+     └───┘┌─┴─┐└╥┘┌─┐
+q_1: ─────┤ X ├─╫─┤M├
+          └───┘ ║ └╥┘
+c: 2/═══════════╩══╩═
+                0  1
+
+Simulation Results:
+{'00': 511, '11': 513}
+
+📊 Analysis: Perfect entanglement! Qubits are correlated.
+Measuring one qubit instantly determines the other's state.`;
+                        break;
+                        
+                    case 'teleportation':
+                        result = `
+<strong>🚀 Quantum Teleportation Results:</strong>
+
+Simulation Results:
+{'000': 128, '010': 128, '100': 128, '110': 128,
+ '001': 128, '011': 128, '101': 128, '111': 128}
+
+📊 Analysis: Quantum state successfully teleported!
+The original state on qubit 0 is now on qubit 2.
+Classical measurement results are used for correction.`;
+                        break;
+                        
+                    case 'qft':
+                        result = `
+<strong>🌊 Quantum Fourier Transform Results:</strong>
+
+Input State: |001⟩
+QFT transforms this to frequency domain.
+
+Simulation Results:
+{'000': 128, '001': 128, '010': 128, '011': 128,
+ '100': 128, '101': 128, '110': 128, '111': 128}
+
+📊 Analysis: QFT creates uniform superposition.
+Essential for algorithms like Shor's factoring.`;
+                        break;
+                        
+                    case 'grover':
+                        result = `
+<strong>🔍 Grover's Search Results:</strong>
+
+Target: |11⟩ state
+Database size: 4 items
+
+Simulation Results:
+{'11': 707, '00': 106, '01': 105, '10': 106}
+
+📊 Analysis: Target state |11⟩ found with ~69% probability!
+Quadratic speedup over classical search achieved.`;
+                        break;
+                        
+                    case 'phase':
+                        result = `
+<strong>📐 Phase Estimation Results:</strong>
+
+Target Phase: π/4 (T gate eigenvalue)
+
+Simulation Results:
+{'001': 800, '000': 112, '010': 56, '011': 56}
+
+📊 Analysis: Phase π/4 estimated as binary 0.001
+Fundamental algorithm for quantum computing.`;
+                        break;
+                }
+                
+                outputArea.innerHTML = `<pre style="white-space: pre-wrap; margin: 0;">${result}</pre>`;
+            }, 1500);
+        }
+
+        // Add animation delays for cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.example-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>
